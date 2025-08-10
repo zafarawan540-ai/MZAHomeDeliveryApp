@@ -1,0 +1,557 @@
+﻿<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MZA Home Delivery App</title>
+<style>
+    body {
+        font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+        background-color: #ed52f2;
+        margin: 0;
+        padding: 0;
+    }
+    /* Splash Screen */
+    #splash {
+        position: fixed;
+        top:0; left:0;
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #9620c9, #20c997);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        animation: fadeOut 1s ease-out 2.5s forwards;
+    }
+    #splash h1 {
+        font-size: 40px;
+        animation: fadeIn 1.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9);}
+        to { opacity: 1; transform: scale(1);}
+    }
+    @keyframes fadeOut {
+        to { opacity: 0; visibility: hidden; }
+    }
+
+    /* Login/Register Screen */
+    #authScreen {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        animation: fadeIn 1s ease-in-out;
+    }
+    #authScreen input {
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0;
+        font-size: 18px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.05);
+    }
+    #authScreen button {
+        background: linear-gradient(90deg, #3b4df5, #3b4df5);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 18px;
+        transition: 0.3s;
+    }
+    #authScreen button:hover {
+        background: linear-gradient(90deg, #20c997, #28a745);
+        transform: scale(1.05);
+    }
+
+    /* Main App */
+    header {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        color: white;
+        text-align: center;
+        padding: 15px;
+        font-size: 40px;
+        font-weight: bold;
+        box-shadow: 0px 3px 8px rgba(0,0,0,0.1);
+    }
+    .search-container {
+        text-align: center;
+        margin: 15px;
+    }
+    input[type="text"] {
+        width: 90%;
+        padding: 10px;
+        font-size: 18px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 1px 2px 5px rgba(0,0,0,0.05);
+    }
+    .category {
+        margin: 20px;
+    }
+    h2 {
+        background: linear-gradient(90deg, #ffc107, #ffcd39);
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 20px;
+        color: #333;
+        box-shadow: 1px 2px 5px rgba(0,0,0,0.1);
+    }
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+    .card {
+        max-width: 220px;
+        margin: 2 auto;
+        text-align: center;
+        padding: 15px;
+        border-radius: 10px;
+        background: #e8f53b;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+    .card h3 {
+        font-size: 25px;
+        margin: 0 0 10px 0;
+        color: #28a745;
+    }
+    .price {
+        font-size: 25px;
+        margin: 8px 0;
+        color: #555;
+    }
+    .qty-label {
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .qty-input {
+        width: 70px;
+        text-align: center;
+        margin-bottom: 12px;
+        font-size: 16px;
+        padding: 5px;
+        border-radius: 5px;
+        border: 0px solid #ccc;
+    }
+    .card button {
+        background: linear-gradient(90deg, #0f35a8, #6086f7);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+    .card button:hover {
+        background: linear-gradient(90deg, #20c997, #28a745);
+    }
+
+    /* Popup */
+    .popup {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        flex-direction: column;
+    }
+    .popup-content {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        animation: fadeIn 0.5s ease-in-out;
+        white-space: pre-line;
+        text-align: right;
+        font-size: 18px;
+        line-height: 1.4;
+        font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+    }
+    .popup h3 {
+        margin-top: 0;
+        color: #28a745;
+        text-align: center;
+    }
+    .confirm-btn {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        margin-right: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+    .cancel-btn {
+        background: linear-gradient(90deg, #dc3545, #e4606d);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+    .confirm-btn:hover {
+        transform: scale(1.05);
+    }
+    .cancel-btn:hover {
+        transform: scale(1.05);
+    }
+</style>
+</head>
+<body>
+<!-- Splash Screen -->
+<div id="splash">
+    <h1>🚚 MZA Home Delivery App</h1>
+    <p>لوڈ ہو رہا ہے...</p>
+</div>
+
+<!-- Login/Register Screen -->
+<div id="authScreen">
+    <h2 id="authTitle">لاگ اِن کریں-Login</h2>
+    <input type="text" id="username" placeholder="User Name" />
+    <input type="password" id="password" placeholder="password" />
+    <br />
+    <button onclick="handleAuth()">Submit</button>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" style="display:none;">
+    <header>MZA Home Delivery App</header>
+    <div class="search-container">
+        <input
+            type="text"
+            id="search"
+            placeholder="آئٹم تلاش کریں..."
+            onkeyup="searchItem()"
+        />
+    </div>
+    <div id="product-list"></div>
+
+    <div class="popup" id="orderPopup">
+        <div class="popup-content">
+            <h3>آرڈر کی تصدیق</h3>
+            <p id="orderSummary"></p>
+            <button class="confirm-btn" onclick="sendWhatsApp()">کنفرم کریں</button>
+            <button class="cancel-btn" onclick="closePopup()">منسوخ کریں</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    setTimeout(() => {
+        document.getElementById("splash").style.display = "none";
+        document.getElementById("authScreen").style.display = "block";
+        if (!localStorage.getItem("mzaUser")) {
+            document.getElementById("authTitle").innerText = "رجسٹر کریں-register";
+        }
+    }, 3000);
+
+    function handleAuth() {
+        let user = document.getElementById("username").value.trim();
+        let pass = document.getElementById("password").value.trim();
+        if (!user || !pass) {
+            alert("تمام فیلڈز بھریں");
+            return;
+        }
+        if (!localStorage.getItem("mzaUser")) {
+            localStorage.setItem("mzaUser", JSON.stringify({ user, pass }));
+            alert("رجسٹریشن کامیاب! براہ کرم دوبارہ لاگ اِن کریں۔");
+            location.reload();
+        } else {
+            let stored = JSON.parse(localStorage.getItem("mzaUser"));
+            if (stored.user === user && stored.pass === pass) {
+                document.getElementById("authScreen").style.display = "none";
+                document.getElementById("mainApp").style.display = "block";
+                renderList();
+            } else {
+                alert("یوزر نیم یا پاس ورڈ غلط ہے");
+            }
+        }
+    }
+
+const CATALOG = {
+"سبزیاں": [     {name:"آلو", unit:"فی کلو", price:65},
+    {name:"پیاز", unit:"فی کلو", price:50},
+    {name:"ٹماٹر", unit:"فی کلو", price:70},
+    {name:"لہسن", unit:"فی کلو", price:460},
+    {name:"ادرک", unit:"فی کلو", price:260},
+    {name:"ہری مرچ", unit:"فی کلو", price:110},
+    {name:"کھیرا", unit:"فی کلو", price:50},
+    {name:"گاجر", unit:"فی کلو", price:100},
+    {name:"بند گوبھی", unit:"فی کلو", price:60},
+    {name:"پھول گوبھی", unit:"فی کلو", price:70},
+    {name:"شملہ مرچ", unit:"فی کلو", price:190},
+    {name:"بینگن", unit:"فی کلو", price:80},
+    {name:"بھِنڈی", unit:"فی کلو", price:150},
+    {name:"مٹر", unit:"فی کلو", price:0},
+    {name:"کدو", unit:"فی کلو", price:60},
+    {name:"کریلا", unit:"فی کلو", price:240},
+    {name:"لوکی", unit:"فی کلو", price:150},
+    {name:"مولی", unit:"فی کلو", price:310},
+    {name:"شلجم", unit:"فی کلو", price:80},
+    {name:"پالک", unit:"گڈی", price:66},
+    {name:"دھنیہ", unit:"گڈی", price:95},
+    {name:"پودینہ", unit:"گڈی", price:100},
+    {name:"لیموں دیسی", unit:"فی کلو", price:310},
+    {name:"ہری پیاز", unit:"گڈی", price:80},
+    {name:"فرنچ بینز", unit:"فی کلو", price:200},
+    {name:"پریمیم بھنڈی", unit:"فی کلو", price:190},
+ 
+           
+        ],               "کریانہ": [
+           {name:"آٹا – 20 کلو تھیلا", unit:"تھیلا", price:3300},
+    {name:"باسمتی چاول – 5 کلو", unit:"تھیلا", price:1800},
+    {name:"چینی – 1 کلو", unit:"کلو", price:180},
+    {name:"گھی – 1 کلو", unit:"پیک", price:720},
+    {name:"کوکنگ آئل – 1 لیٹر", unit:"بوتل", price:700},
+    {name:"چائے – 190 گرام", unit:"پیک", price:520},
+    {name:"دودھ (یو ایچ ٹی) – 1 لیٹر", unit:"پیک", price:320},
+    {name:"دہی – 1 کلو", unit:"کلو", price:300},
+    {name:"انڈے – درجن", unit:"درجن", price:360},
+    {name:"نمک – 800 گرام", unit:"پیک", price:70},
+    {name:"لال مرچ پاؤڈر – 200 گرام", unit:"پیک", price:260},
+    {name:"ہلدی پاؤڈر – 200 گرام", unit:"پیک", price:220},
+    {name:"دھنیا پاؤڈر – 200 گرام", unit:"پیک", price:200},
+    {name:"زیرہ – 200 گرام", unit:"پیک", price:380},
+    {name:"کالی مرچ – 100 گرام", unit:"پیک", price:420},
+    {name:"دال چنا – 1 کلو", unit:"کلو", price:260},
+    {name:"دال مسور – 1 کلو", unit:"کلو", price:320},
+    {name:"دال مونگ – 1 کلو", unit:"کلو", price:380},
+    {name:"دال ماش – 1 کلو", unit:"کلو", price:480},
+    {name:"سفید چنے – 1 کلو", unit:"کلو", price:320},
+    {name:"براؤن باسمتی – 5 کلو", unit:"تھیلا", price:1950},
+    {name:"ڈبل روٹی – 400 گرام", unit:"پیک", price:180},
+    {name:"رسک – 200 گرام", unit:"پیک", price:140},
+    {name:"بسکٹ – فیملی پیک", unit:"پیک", price:280},
+    {name:"ڈیٹرجنٹ پاؤڈر – 1 کلو", unit:"پیک", price:480},
+    {name:"ڈش واش لیکوئڈ – 500 ملی", unit:"بوتل", price:260},
+    {name:"صابن – 1 عدد", unit:"عدد", price:120},
+    {name:"شیمپو – 180 ملی", unit:"بوتل", price:380},
+    {name:"ٹوتھ پیسٹ – 100 ملی", unit:"ٹیوب", price:280},
+    {name:"ٹشو باکس – 200 پل", unit:"باکس", price:260},
+        ],
+  
+  "کیکس": [
+            {name:"بلیک فاریسٹ کیک – 2 پاؤ", unit:"2 پاؤ", price:2800},
+    {name:"چاکلیٹ فَج – 2 پاؤ", unit:"2 پاؤ", price:3000},
+    {name:"ریڈ ویلوِٹ – 2 پاؤ", unit:"2 پاؤ", price:3200},
+    {name:"پائن ایپل فریش کریم – 2 پاؤ", unit:"2 پاؤ", price:2600},
+    {name:"وینیلا فریش کریم – 2 پاؤ", unit:"2 پاؤ", price:2400},
+    {name:"کافی موچا – 2 پاؤ", unit:"2 پاؤ", price:3000},
+    {name:"نیوٹیلہ کیک – 2 پاؤ", unit:"2 پاؤ", price:3800},
+    {name:"کِٹ کیٹ لوڈڈ – 2 پاؤ", unit:"2 پاؤ", price:3500},
+    {name:"فیریرو روشر – 2 پاؤ", unit:"2 پاؤ", price:4200},
+    {name:"آم کریم (موسمی) – 2 پاؤ", unit:"2 پاؤ", price:2800},
+    {name:"چیزکیک – 2 پاؤ", unit:"2 پاؤ", price:4200},
+    {name:"لوٹس بسکوف – 2 پاؤ", unit:"2 پاؤ", price:4300},
+        ],
+"فارمیسی": [
+            {name:"پیناڈول 500mg – 10 گولیاں", unit:"پیک", price:70},
+    {name:"بروفن 400mg – 10 گولیاں", unit:"پیک", price:150},
+    {name:"ڈسپِرین – 10 گولیاں", unit:"پیک", price:90},
+    {name:"کالپول سیرپ – 120ml", unit:"بوتل", price:180},
+    {name:"او آر ایس – 1 ساشے", unit:"ساشے", price:35},
+    {name:"اسٹریپسِلز – 16 لوزینجز", unit:"پیک", price:220},
+    {name:"وِکس ویپورَب – 25g", unit:"جار", price:220},
+    {name:"بیٹاڈین 10% – 60ml", unit:"بوتل", price:300},
+    {name:"ڈیٹول – 250ml", unit:"بوتل", price:350},
+    {name:"پٹی رول – 3 انچ", unit:"رول", price:50},
+    {name:"سرجیکل ماسک – 50 کا پیک", unit:"پیک", price:600},
+    {name:"ہینڈ سینیٹائزر – 500ml", unit:"بوتل", price:550},
+    {name:"وٹامن سی 500mg – 20 گولیاں", unit:"پیک", price:300},
+    {name:"سیٹریزین 10mg – 10 گولیاں", unit:"پیک", price:80},
+    {name:"لوراٹاڈین 10mg – 10 گولیاں", unit:"پیک", price:120},
+    {name:"اومپرازول 20mg – 14 کیپسول", unit:"پیک", price:180},
+    {name:"کھانسی کا شربت (شہد/جڑی بوٹی) – 120ml", unit:"بوتل", price:220},
+    {name:"ڈیجیٹل تھرمامیٹر", unit:"عدد", price:900},
+        ],
+    };
+
+    const ADDRESSES = [
+        "مین بازار",
+        "کالج روڈ",
+        "کمرشل ایریا",
+        "مال روڈ",
+    ];
+    const MOHALLAS = [
+        "محلہ اسلام نگر",
+        "محلہ غفورآباد",
+        "محلہ فیض آباد",
+    ];
+    const AREAS = ["شہر کے اندر", "شہر سے باہر"];
+    const DELIVERY_CHARGES = { "شہر کے اندر": 100, "شہر سے باہر": 200 };
+    let orderData = {};
+    let whatsappNumber = "923418477784";
+
+    function renderList() {
+        let html = "";
+        for (let cat in CATALOG) {
+            html += `<div class="category"><h2>${cat}</h2><div class="card-grid">`;
+            CATALOG[cat].forEach((item) => {
+                let safeId = item.name.replace(/\s/g, "");
+                html += `
+            <div class="card">
+                <h3>${item.name} (${item.unit})</h3>
+                <div class="price">قیمت: Rs ${item.price}</div>
+                <label class="qty-label" for="qty-${safeId}">تعداد:</label>
+                <input
+                    class="qty-input"
+                    type="number"
+                    id="qty-${safeId}"
+                    min="1"
+                    value="1"
+                />
+                <button onclick="prepareOrder('${item.name}', ${item.price})">آرڈر کریں</button>
+            </div>`;
+            });
+            html += "</div></div>";
+        }
+        document.getElementById("product-list").innerHTML = html;
+    }
+
+    function searchItem() {
+        let val = document.getElementById("search").value.toLowerCase();
+        document.querySelectorAll(".card").forEach((el) => {
+            el.style.display = el.innerText.toLowerCase().includes(val)
+                ? ""
+                : "none";
+        });
+    }
+
+    function prepareOrder(name, price) {
+        let safeId = name.replace(/\s/g, "");
+        let qtyInput = document.getElementById(`qty-${safeId}`);
+        let quantity = qtyInput ? parseInt(qtyInput.value) : 1;
+        if (!quantity || quantity < 1) {
+            alert("براہ کرم درست تعداد درج کریں");
+            return;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    let lat = pos.coords.latitude;
+                    let lon = pos.coords.longitude;
+                    let gpsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+
+                    let customerName = prompt("اپنا نام درج کریں:");
+                    let customerPhone = prompt("اپنا موبائل نمبر درج کریں:");
+                    let addressOptions = ADDRESSES.join("\n");
+                    let customerAddress = prompt(
+                        `ایڈریس منتخب کریں یا لوکیشن خودکار ہے، اگر دستی منتخب کریں:\n${addressOptions}\nیا GPS لوکیشن دیکھیں:\n${gpsLink}`
+                    );
+                    let mohallaOptions = MOHALLAS.join("\n");
+                    let customerMohalla = prompt(`محلہ منتخب کریں:\n${mohallaOptions}`);
+                    let areaOptions = AREAS.join("\n");
+                    let area = prompt(`ایریا منتخب کریں:\n${areaOptions}`);
+
+                    if (
+                        !customerName ||
+                        !customerPhone ||
+                        !customerAddress ||
+                        !customerMohalla ||
+                        !area
+                    ) {
+                        alert("تمام معلومات درست درج کریں!");
+                        return;
+                    }
+
+                    let deliveryCharge = DELIVERY_CHARGES[area];
+                    let total = price * quantity + deliveryCharge;
+
+                    orderData = {
+                        name,
+                        price,
+                        quantity,
+                        customerName,
+                        customerPhone,
+                        customerAddress,
+                        customerMohalla,
+                        area,
+                        deliveryCharge,
+                        total,
+                        gpsLink,
+                    };
+
+                    document.getElementById("orderSummary").innerText = `آئٹم: ${name}
+ریٹ: Rs ${price}
+تعداد: ${quantity}
+ڈیلیوری چارجز (${area}): Rs ${deliveryCharge}
+کل: Rs ${total}
+
+کسٹمر: ${customerName}
+موبائل: ${customerPhone}
+ایڈریس: ${customerAddress}
+محلہ: ${customerMohalla}
+ایریا: ${area}
+GPS لوکیشن: ${gpsLink}`;
+
+                    document.getElementById("orderPopup").style.display = "flex";
+                },
+                (error) => {
+                    alert(
+                        "GPS لوکیشن حاصل نہیں ہو سکی۔ براہ کرم دستی طور پر ایڈریس درج کریں۔"
+                    );
+                    console.error(error);
+                }
+            );
+        } else {
+            alert("آپ کا براؤزر GPS سپورٹ نہیں کرتا");
+        }
+    }
+
+    function closePopup() {
+        document.getElementById("orderPopup").style.display = "none";
+    }
+
+    function sendWhatsApp() {
+        let msg = `آرڈر کی تفصیل:
+آئٹم: ${orderData.name}
+ریٹ: Rs ${orderData.price}
+تعداد: ${orderData.quantity}
+ڈیلیوری چارجز: Rs ${orderData.deliveryCharge}
+کل رقم: Rs ${orderData.total}
+
+کسٹمر کا نام: ${orderData.customerName}
+موبائل نمبر: ${orderData.customerPhone}
+ایڈریس: ${orderData.customerAddress}
+محلہ: ${orderData.customerMohalla}
+ایریا: ${orderData.area}
+GPS لنک: ${orderData.gpsLink}`;
+
+        let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        let url = isMobile
+            ? `whatsapp://send?phone=${whatsappNumber}&text=${encodeURIComponent(msg)}`
+            : `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
+        closePopup();
+    }
+</script>
+</body>
+</html>
